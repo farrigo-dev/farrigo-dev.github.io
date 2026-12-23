@@ -63,6 +63,7 @@ const pal=at(D.looks,'c');
 for(const k in D.looks[pal])document.documentElement.style.setProperty('--'+k,D.looks[pal][k]);
 const $=i=>document.getElementById(i), cv=$('c'), x=cv.getContext('2d');
 const F=D.flowers[flower], P=D.pets[form], pw=P[0].length, W=Math.max(32,pw+20), H=Math.round(W*26/32), gap=Math.max(1,(W-pw-17)>>1>2?3:1), px=W-gap-17, base=H-2;
+const TAP=['###..#..##..#','.#..#.#.#.#.#','.#..###.##..#','.#..#.#.#....','.#..#.#.#...#'];
 let step=0, t0=0, hop=0; const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function say(a,b,c){$('t').textContent=a;$('b').textContent=b;$('s').textContent=c}
 function draw(now){
@@ -72,22 +73,24 @@ function draw(now){
   g[base].fill('s'); put(pl,px,base-pl.length);
   const up=!still&&(now<hop||step>2)&&Math.floor(now/300)%2?1:0; put(P,gap,base-P.length-up);
   if(rain)for(let k=0;k<11;k++){const Y=Math.floor((now-t0)/45)-k%5*2-(k*7%4),X=px+3+(k*5)%11;if(Y>=0&&Y<base-8&&g[Y][X]==='.')g[Y][X]='~'}
+  // over the pot, on and off, until the first tap: what to do
+  if(!step&&(still||now%1100<700))put(TAP,px+2,base-pl.length-7);
   x.clearRect(0,0,cv.width,cv.height);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const ch=g[j][i];x.fillStyle=(D.c[ch]||F.c[ch]||F.c[F.bud])[pal];x.beginPath();x.arc((i+.5)*n,(j+.5)*n,n*.42,0,7);x.fill()}
 }
 let timer=0;
-function loop(){const now=performance.now();draw(now);timer=(now-t0<1000||now<hop||(step>2&&!still))?setTimeout(loop,45):0}
+function loop(){const now=performance.now();draw(now);timer=(now-t0<1000||now<hop||((!step||step>2)&&!still))?setTimeout(loop,45):0}
 // dots of whole pixels, at the screen's real density: so they all come out the same
 function size(){const c=cv.style,d=Math.min(4,devicePixelRatio||1);c.width=c.height=c.margin='';let n=cv.getBoundingClientRect().width*d/W;
   if(n>=8){n=Math.floor(n+.01);c.width=W*n/d+'px';c.height=H*n/d+'px';c.margin='auto'}
   cv.width=Math.round(W*n);cv.height=Math.round(H*n);if(!timer)loop()}
 const who=name?'I’m '+name+', a tiny pet made of dots.':'I’m a tiny pet made of dots.';
-say('Hi! This is for you.','Tap it three times to water it.',who);
+say('Hi! This is for you ✨','Tap the pot 3 times to water it',who);
 $('pot').onclick=()=>{
   const now=performance.now(); if(step>2||(step&&now-t0<900))return;
   step++;t0=now;hop=now+1500;if(!timer)loop();
   setTimeout(()=>{
-    if(step<3)say(step===1?'It’s growing!':'Almost there…',step===1?'Two more drops.':'One last drop.',who);
+    if(step<3)say(step===1?'It’s growing!':'Almost there…',step===1?'Tap again: two more drops':'Tap again: one last drop',who);
     else{say(words[0],words[1],who);document.body.className='done';$('pot').setAttribute('aria-label','A '+F.n+' in a pot, with '+(name||'a tiny pet')+' beside it')}
   },900);
 };
