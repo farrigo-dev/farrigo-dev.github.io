@@ -77,7 +77,10 @@ function draw(now){
 }
 let timer=0;
 function loop(){const now=performance.now();draw(now);timer=(now-t0<1000||now<hop||(step>2&&!still))?setTimeout(loop,45):0}
-function size(){const w=cv.clientWidth*Math.min(3,devicePixelRatio||1);cv.width=Math.round(w);cv.height=Math.round(w*H/W);if(!timer)loop()}
+// dots of whole pixels, at the screen's real density: so they all come out the same
+function size(){const c=cv.style,d=Math.min(4,devicePixelRatio||1);c.width=c.height=c.margin='';let n=cv.getBoundingClientRect().width*d/W;
+  if(n>=8){n=Math.floor(n+.01);c.width=W*n/d+'px';c.height=H*n/d+'px';c.margin='auto'}
+  cv.width=Math.round(W*n);cv.height=Math.round(H*n);if(!timer)loop()}
 const who=name?'I’m '+name+', a tiny pet made of dots.':'I’m a tiny pet made of dots.';
 say('Hi! This is for you.','Tap it three times to water it.',who);
 $('pot').onclick=()=>{

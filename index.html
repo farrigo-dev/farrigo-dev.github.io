@@ -182,6 +182,12 @@ const $=i=>document.getElementById(i),all=(q,f)=>document.querySelectorAll(q).fo
 const css=(e,k)=>{const s=document.createElement('i');s.style.color=`var(${k})`;e.append(s);const v=getComputedStyle(s).color;s.remove();return v};
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
 const dot=(x,i,j,n,r=.42)=>{x.beginPath();x.arc((i+.5)*n,(j+.5)*n,n*r,0,7);x.fill()};
+// a grid of dots on a canvas as wide as its place, at the screen's real density, each dot a whole number of pixels: so they all
+// come out the same (with a fraction the unlit ones look grainy). Gives the size of a dot
+const dpr=()=>Math.min(4,devicePixelRatio||1);
+function fit(cv,W,H){const c=cv.style;c.width=c.height=c.margin='';c.aspectRatio=W+'/'+H;const d=dpr();let n=cv.getBoundingClientRect().width*d/W;if(!n)return 16;
+  if(n>=8){n=Math.floor(n+.01);c.aspectRatio='auto';c.width=W*n/d+'px';c.height=H*n/d+'px';c.margin='auto'}
+  cv.width=Math.round(W*n);cv.height=Math.round(H*n);return n}
 const textRows=s=>[0,1,2,3,4].map(y=>[...s].map(c=>D.font[c][y]).join('.'));
 // frames: three dots a character
 const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',memo={};
@@ -193,8 +199,8 @@ const now=new Date(),xmas=now.getMonth()===11||(now.getMonth()===0&&now.getDate(
 /* ---------- a little screen that plays the app's frames, only while it's in view ---------- */
 const screens=[];
 function screen(id,W,H,key,o={}){
-  const cv=$(id),x=cv.getContext('2d'),s={cur:key,k:0,then:null,t:0,seen:false,n:o.n||16};
-  cv.width=W*s.n;cv.height=H*s.n;cv.style.aspectRatio=W+'/'+H;
+  const cv=$(id),x=cv.getContext('2d'),s={cur:key,k:0,then:null,t:0,seen:false};
+  s.fit=()=>{s.n=fit(cv,W,H)};s.fit();
   s.draw=()=>{
     const l=D.loops[s.cur],f=frame(l[2+s.k%(l.length-2)]),night=l[1]===1&&!o.led,c=o.led?['#fff','#1d1d22']:night?['#cdc2f0','#2a2536']:o.colors?o.colors():[s.ink,s.ghost];
     x.clearRect(0,0,cv.width,cv.height);
@@ -217,7 +223,7 @@ const P=[['Lime',['#7d5cc0','#fff','#e1f8cf','#ebe2fd','#23123f','#d6c9f1'],['#5
 ['Mint',['#5fe3bf','#07301f','#e8fcf5','#bdf5e2','#07301f','#97e2ca'],['#1c7159','#dcf9ef','#0f2620','#1b5545','#d0f7ea','#317263']]];
 let pal=0,poop=true,food=2,mood=3,asleep=false,mode='';
 const pc=()=>P[pal][isDark()?2:1],wc={colors:()=>[pc()[4],pc()[5]]};
-const wd=screen('ca',32,24,'poop'+S,{...wc,box:$('scr')}),m1=screen('m1',32,24,'idle'+S,{...wc,n:8}),fl=screen('fl',32,24,'idle'+S,{...wc,n:10}),gl=screen('gl',25,25,'glyph'+S,{led:true});
+const wd=screen('ca',32,24,'poop'+S,{...wc,box:$('scr')}),m1=screen('m1',32,24,'idle'+S,wc),fl=screen('fl',32,24,'idle'+S,wc),gl=screen('gl',25,25,'glyph'+S,{led:true});
 const rest=()=>{mode='';wd.play((asleep?'sleep':poop?'poop':'idle')+S)};
 function stats(){const pips=n=>[0,1].map(()=>[0,1,2,3].map(i=>i<n?'#':'+').join('.')),e='.'.repeat(7),a=pips(food),b=pips(mood),h=D.heart;
   sprite($('ht'),D.mini.map((r,y)=>r+'..'+(y===2||y===3?a[0]:e)+'....'+(y?h[y-1]:'.....')+'..'+(y===2||y===3?b[0]:e)),pc()[4])}
@@ -241,7 +247,7 @@ function paint(){
   ['wall','aink','wbg','wl','wi'].forEach((n,i)=>$('home').style.setProperty('--'+n,pc()[i]));
   sprite($('nm'),textRows('DOTTO'),pc()[4]);stats();[wd,m1,fl].forEach(s=>s.draw());
   [...$('cs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===pal));
-  const m=$('m2');m.width=24*14;m.height=24*14;plant(m.getContext('2d'),14,D.flowers.tulip,4,1);
+  const m=$('m2'),n=fit(m,24,24);plant(m.getContext('2d'),n,D.flowers.tulip,4,1);
 }
 
 /* ---------- the egg ---------- */
@@ -280,8 +286,8 @@ const QUIP=['WAIT FOR ME!','NEARLY THERE','CAREFUL, PUDDLES','SMELLS NICE','RACE
 const hills=[...document.querySelectorAll('.hill')].map((cv,i)=>({cv,i,sec:cv.parentNode,x:-12,said:0,hello:false,love:0,idle:0}));
 let hot=null,ht=0;
 function shape(h){
-  const r=h.cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);h.c=innerWidth<800?4.6:5.4;h.W=Math.ceil(r.width/h.c);h.H=Math.floor(r.height/h.c);h.n=r.width*d/h.W;h.base=r.height*d/h.n;
-  h.cv.width=r.width*d;h.cv.height=r.height*d;h.c=r.width/h.W;
+  const r=h.cv.getBoundingClientRect(),d=dpr();h.n=Math.round((innerWidth<800?4.6:5.4)*d);h.c=h.n/d;h.W=Math.ceil(r.width/h.c);h.H=Math.floor(r.height/h.c);h.base=r.height*d/h.n;
+  h.cv.width=r.width*d;h.cv.height=r.height*d;
   const prev=h.i?hills[h.i-1].sec:document.querySelector('.pn');h.ink=css(prev,'--ink');
 }
 function hillDraw(h,pet){
@@ -318,11 +324,11 @@ const day=i=>{dy.play(DAY[i][0]);$('dt').textContent=DAY[i][2];const h=$('dh');h
 [...$('dc').children].forEach((b,i)=>b.onclick=()=>day(i));
 
 /* ---------- the garden ---------- */
-const KIND=Object.keys(D.flowers);let step=0,kind=KIND.indexOf('dahlia'),wet=0,gt=0;
+const KIND=Object.keys(D.flowers);let step=0,kind=KIND.indexOf('dahlia'),wet=0,gt=0,gn=0;
 function plant(x,n,f,X,base,stage=3){const g=stage>2?f.g:D.stages[stage],Y0=(base===1?24:base)-g.length,k=isDark()?1:0;
   g.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=(D.c[ch]||f.c[ch]||f.c[f.bud])[k];dot(x,X+i,Y0+j,n)}}))}
 function garden(){
-  const cv=$('cp'),W=59,H=27,n=16,x=cv.getContext('2d');if(cv.width!==W*n){cv.width=W*n;cv.height=H*n;cv.style.aspectRatio=W+'/'+H}
+  const cv=$('cp'),W=59,H=27,x=cv.getContext('2d');if(!gn)gn=fit(cv,W,H);const n=gn;
   x.clearRect(0,0,cv.width,cv.height);x.fillStyle=css($('gar'),'--ghost');for(let i=0;i<W;i++)dot(x,i,H-1,n);
   const t=performance.now()-wet,rain=wet&&t<800;
   plant(x,n,D.flowers.tulip,1,H-1);plant(x,n,D.flowers.daisy,41,H-1);plant(x,n,D.flowers[KIND[kind]],21,H-1,rain?step-1:step);
@@ -335,29 +341,31 @@ $('pot').onclick=()=>{if(wet&&performance.now()-wet<850)return;
 $('pt').textContent=PT[0];
 
 /* ---------- the arcade ---------- */
-screen('cj',48,24,'jump',{n:12});screen('cr',48,24,'berryrain',{n:12});
+screen('cj',48,24,'jump');screen('cr',48,24,'berryrain');
 $('hats').innerHTML=D.hats.map(()=>'<canvas></canvas>').join('');
 
 /* ---------- the big screen at the top ---------- */
 const Y=$('cb').getContext('2d'),bg=document.createElement('canvas');
 let W=40,H=40,n=12,C={},pet={x:14,to:null,face:'normal',until:0,eat:0},drops=[],hearts=[],tb=0,t=0,said=0,fed=0,next=30,seeB=true;
 let low=0;const base=()=>H-3-low,pw=9,ph=D.por['normal'+S].length;
-let glyphs=[],words='',flakes=[],name=new Set(),big=1,cloud={x:null,wait:30};
+let glyphs=[],words='',flakes=[],name=new Set(),big=1,T=40,off=0,cloud={x:null,wait:30};
 function size(){
-  const r=$('st').getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1),W0=W;
-  W=r.width<700?40:r.width<1000?72:110;n=r.width*d/W;H=Math.ceil(r.height*d/n);low=Math.ceil(24*d/n);$('cb').width=bg.width=r.width*d;$('cb').height=bg.height=r.height*d;
+  const r=$('st').getBoundingClientRect();if(!r.width)return;const d=dpr(),W0=W,w=Math.round(r.width*d),h=Math.round(r.height*d),q=$('cb').style;
+  // T dots across, more or less: as many whole ones as it takes, the last ones cut off at the sides
+  T=r.width<700?40:r.width<1000?72:110;n=Math.max(1,Math.floor(w/T));W=Math.ceil(w/n);off=Math.floor((w-W*n)/2);H=Math.ceil(h/n);low=Math.ceil(24*d/n);
+  $('cb').width=bg.width=w;$('cb').height=bg.height=h;q.width=w/d+'px';q.height=h/d+'px';
   const e=$('b');C={dot:'#fff',ghost:'rgba(255,255,255,.13)',ground:'rgba(255,255,255,.35)',berry:'#ffb3f3',heart:'#ffb3c6',snow:'rgba(255,255,255,.8)'};
-  const x=bg.getContext('2d');x.fillStyle=C.ghost;for(let j=0;j<H;j++)for(let i=0;i<W;i++)dot(x,i,j,n);
+  const x=bg.getContext('2d');x.translate(off,0);x.fillStyle=C.ghost;for(let j=0;j<H;j++)for(let i=0;i<W;i++)dot(x,i,j,n);
   x.fillStyle=C.ground;for(let i=0;i<W;i++)dot(x,i,base(),n);
   // the name, big, in the same dots
-  name=new Set();glyphs=[];const s=big=W>40?2:1,rows=textRows('DOTTO'),x0=Math.round((W-19*s)/2),y0=Math.ceil(36*d/n);
+  name=new Set();glyphs=[];const s=big=T>40?2:1,rows=textRows('DOTTO'),x0=Math.round((W-19*s)/2),y0=Math.ceil(36*d/n);
   x.fillStyle='#fff';rows.forEach((q,j)=>[...q].forEach((c,i)=>{if(c==='#')for(let a=0;a<s*s;a++){const X0=x0+i*s+a%s,Y0=y0+j*s+(a/s|0);glyphs.push([i>>2,X0,Y0]);for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)name.add((X0+u)+','+(Y0+v))}}));
-  if(xmas){x.fillStyle=C.snow;for(let i=0;i<W;i+=2)dot(x,i,base(),n);flakes=Array.from({length:W>100?28:W>40?18:11},(_,i)=>({x:(i*7+3)%W,y:Math.random()*H,v:.1+Math.random()*.1,p:i*5}))}
+  if(xmas){x.fillStyle=C.snow;for(let i=0;i<W;i+=2)dot(x,i,base(),n);flakes=Array.from({length:T>100?28:T>40?18:11},(_,i)=>({x:(i*7+3)%W,y:Math.random()*H,v:.1+Math.random()*.1,p:i*5}))}
   if(W!==W0||!t)pet.x=Math.round((W-pw)/2);drawB();
 }
 function put(rows,X0,Y0,c){Y.fillStyle=c;rows.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')dot(Y,X0+i,Y0+j,n)}))}
 function drawB(){
-  Y.clearRect(0,0,bg.width,bg.height);Y.drawImage(bg,0,0);
+  Y.setTransform(1,0,0,1,0,0);Y.clearRect(0,0,bg.width,bg.height);Y.drawImage(bg,0,0);Y.translate(off,0);
   const up=still?0:pet.to!==null?t%2:(t/6|0)%2,y=base()-ph-up;
   glyphs.forEach(([l,a,b])=>{const c=(t+88-l*3)%150,on=still||c>99,up=!still&&(c===100||c===101||c===0)?1:0;Y.fillStyle=on?D.logo[l]:'#fff';dot(Y,a,b-up,n)});
   // far away: a few stars and a cloud that drifts by; never over the name
@@ -371,7 +379,7 @@ function drawB(){
   put(D.por[pet.face+S],pet.x,y,C.dot);
   drops.forEach(b=>put(D.berry,b.x,Math.round(b.y),C.berry));
   hearts.forEach(h=>put(D.small,h.x,h.y,C.heart));
-  if(words){const T=textRows(words),z=W>40?.8:.55,w=T[0].length*z,m=n*z,X=Math.max(1,Math.min(W-1-w,pet.x+pw/2-w/2)),y0=base()-ph-7-(hearts.length?2:0);Y.fillStyle='#fff';T.forEach((q,j)=>[...q].forEach((c,i)=>{if(c==='#')dot(Y,X*n/m+i,y0*n/m+j,m)}))}
+  if(words){const T=textRows(words),z=T>40?.8:.55,w=T[0].length*z,m=n*z,X=Math.max(1,Math.min(W-2-w,pet.x+pw/2-w/2)),y0=base()-ph-7-(hearts.length?2:0);Y.fillStyle='#fff';T.forEach((q,j)=>[...q].forEach((c,i)=>{if(c==='#')dot(Y,X*n/m+i,y0*n/m+j,m)}))}
 }
 function say(s,ticks=30){words=s;$('bub').textContent=s.toLowerCase();said=t+ticks}
 function stepB(){
@@ -398,7 +406,7 @@ function stepB(){
 function love(){const y=base()-9;hearts=[{x:Math.max(0,pet.x-4),y,end:t+13},{x:Math.min(W-3,pet.x+pw+1),y:y-2,end:t+15}]}
 function loopB(){clearInterval(tb);if(seeB&&!document.hidden)tb=setInterval(stepB,100)}
 $('st').onclick=e=>{
-  const r=$('st').getBoundingClientRect(),s=r.width/W,key=!e.detail,x=key?2+Math.random()*(W-6)|0:(e.clientX-r.left)/s,y=key?0:(e.clientY-r.top)/s;
+  const r=$('st').getBoundingClientRect(),s=n/dpr(),key=!e.detail,x=key?2+Math.random()*(W-6)|0:(e.clientX-r.left-off/dpr())/s,y=key?0:(e.clientY-r.top)/s;
   if(!key&&x>=pet.x-1&&x<=pet.x+pw+1&&y>base()-ph-2){pet.face='happy';pet.until=t+14;pet.to=null;love();say(D.hug[t%D.hug.length],20);return}
   if(drops.length<5)drops.push({x:Math.max(0,Math.min(W-3,Math.round(x)-1)),y:Math.min(Math.round(y)-1,base()-3),v:0});
 };
@@ -410,10 +418,10 @@ function theme(){
   all('h2[data-t]',h=>{const l=h.dataset.t.split('|').map(textRows),w=Math.max(...l.map(r=>r[0].length)),rows=l.flatMap((r,i)=>[...(i?['.'.repeat(w),'.'.repeat(w)]:[]),...r.map(q=>q.padEnd(w,'.'))]);
     sprite(h.firstChild,rows,css(h,'--ttl'));h.firstChild.style.width=`min(100%,calc(${w}*var(--cell)))`});
   paint();garden();screens.forEach(s=>s.theme());hosts();hills.forEach(h=>{shape(h);hillDraw(h,h===hot)});sprite($('ms'),textRows('MORE SOON...'),css($('play'),'--soft'));all('.tap',c=>sprite(c,textRows('TAP'),css(c.closest('section'),'--ink')));[...$('hats').children].forEach((c,i)=>sprite(c,D.hats[i],css($('play'),'--dot')));size()}
-let wide=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!==wide){wide=innerWidth;hills.forEach(h=>{shape(h);hillDraw(h,h===hot)})}});document.addEventListener('visibilitychange',()=>{screens.forEach(s=>s.tick());loopB()});
+let wide=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!==wide){wide=innerWidth;screens.forEach(s=>{s.fit();s.draw()});paint();gn=0;clearTimeout(gt);garden();hills.forEach(h=>{shape(h);hillDraw(h,h===hot)})}});document.addEventListener('visibilitychange',()=>{screens.forEach(s=>s.tick());loopB()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-egg(1);day(0);theme();say('TAP FOR A BERRY',90);loopB();
+egg(1);day(0);theme();screens.forEach(s=>{s.fit();s.draw()});say('TAP FOR A BERRY',90);loopB();
 }
 </script>
 </body>
