@@ -126,7 +126,7 @@ svg.i{width:23px;height:23px;fill:currentColor}
 
 <style>#days{--bg:light-dark(#ffd0e4,#25183f);--ttl:light-dark(#23123f,#ff7db4)}#days .scr{max-width:320px;margin:auto}#days .scr.night{background:#1a1722}#days .chip{background:var(--card)}#days .chip[aria-pressed=true]{background:var(--acc)}#days .two>div:last-child{order:0}</style>
 <section id="days" style="--bub:light-dark(#fff,#302050)"><canvas class="hill"></canvas><div class="in two">
-<div class="tx"><h2 data-t="LITTLE THINGS|WE DO"></h2><div class="row" id="dc"></div><div class="talk" id="dh"><canvas class="host" data-p="Bunbun"></canvas><div><p class="b" id="dt" aria-live="polite"></p></div></div></div>
+<div class="tx"><h2 data-t="LITTLE THINGS|WE DO"></h2><div class="row" id="dc"></div><div class="talk" id="dh"><canvas class="host" data-p="Kitlet"></canvas><div><p class="b" id="dt" aria-live="polite"></p></div></div></div>
 <div class="scr" id="ds"><canvas id="cd"></canvas></div>
 </div></section>
 
@@ -135,7 +135,7 @@ svg.i{width:23px;height:23px;fill:currentColor}
 #pot{width:100%;display:block}#pot canvas{width:100%}
 </style>
 <section id="gar" style="--bub:light-dark(#fff,#302050)"><canvas class="hill"></canvas><div class="in two">
-<div class="tx"><h2 data-t="WE HAVE|A GARDEN"></h2><div class="talk"><canvas class="host" data-p="Sprout"></canvas><div><p class="b">We plant a seed and water it once a day. On the third day it blooms. If you skip a day, it waits.</p><p class="b">I also talk to it. Don't tell anyone.</p><p class="b">When a flower grows, you can send it to a friend, with a little card from me. They don't need the app to open it.</p></div></div><a class="go" style="justify-self:start" href="https://dotto.pet/flower/">Open a flower</a></div>
+<div class="tx"><h2 data-t="WE HAVE|A GARDEN"></h2><div class="talk"><canvas class="host" data-p="Sprout"></canvas><div><p class="b">We plant a seed and water it once a day. On the third day it blooms. If you skip a day, it waits.</p><p class="b">I also talk to it. Don't tell anyone.</p><p class="b">When a flower grows, you can send it to a friend, with a little card from me. They don't need the app to open it.</p></div></div></div>
 <div><button id="pot" aria-label="Water the plant in the middle"><canvas id="cp"></canvas></button><p class="cap" id="pt" aria-live="polite" style="padding-top:12px"></p></div>
 </div></section>
 
@@ -317,8 +317,8 @@ setInterval(walk,110);
 hills.forEach(h=>h.cv.onclick=e=>{const r=h.cv.getBoundingClientRect(),x=(e.clientX-r.left)/h.c;if(h===hot&&x>h.x-3&&x<h.x+13){h.love=12;h.idle=0;quip(h,POKE[ht%POKE.length])}});
 
 /* ---------- its days ---------- */
-const DAY=[['rain','Rain',"It's raining! Could you open my umbrella? My ears get soggy.",'Bunbun'],['rainbow','After the rain','It stopped. Look up, look up!','Sprout'],['dance','Music','When you play music, I dance. Nobody taught me. You can tell.','Kitlet'],['night','Night',"I sleep when you sleep. Could you get the light? I can't reach.",'Ponta']];
-const dy=screen('cd',32,24,'rain',{box:$('ds')});
+const DAY=[['dance','Music','When you play music, I dance. Nobody taught me. You can tell.','Kitlet'],['rain','Rain',"It's raining! Could you open my umbrella? My ears get soggy.",'Bunbun'],['rainbow','After the rain','It stopped. Look up, look up!','Sprout'],['night','Night',"I sleep when you sleep. Could you get the light? I can't reach.",'Ponta']];
+const dy=screen('cd',32,24,'dance',{box:$('ds')});
 $('dc').innerHTML=DAY.map(d=>`<button class="chip">${d[1]}</button>`).join('');
 const day=i=>{dy.play(DAY[i][0]);$('dt').textContent=DAY[i][2];const h=$('dh');h.firstChild.dataset.p=DAY[i][3];delete $('dt').dataset.w;const o=talks.find(q=>q.el===h);if(o.seen)line(o);hosts();[...$('dc').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
 [...$('dc').children].forEach((b,i)=>b.onclick=()=>day(i));
