@@ -353,7 +353,7 @@ function size(){
   // T dots across, more or less: as many whole ones as it takes, the last ones cut off at the sides
   T=r.width<700?40:r.width<1000?72:110;n=Math.max(1,Math.floor(w/T));W=Math.ceil(w/n);off=Math.floor((w-W*n)/2);H=Math.ceil(h/n);low=Math.ceil(24*d/n);
   $('cb').width=bg.width=w;$('cb').height=bg.height=h;q.width=w/d+'px';q.height=h/d+'px';
-  const e=$('b');C={dot:'#fff',ghost:'rgba(255,255,255,.13)',ground:'rgba(255,255,255,.35)',berry:'#ffb3f3',heart:'#ffb3c6',snow:'rgba(255,255,255,.8)'};
+  const e=$('b');C={dot:'#fff',ghost:'rgba(255,255,255,.104)',ground:'rgba(255,255,255,.35)',berry:'#ffb3f3',heart:'#ffb3c6',snow:'rgba(255,255,255,.8)'};
   const x=bg.getContext('2d');x.translate(off,0);x.fillStyle=C.ghost;for(let j=0;j<H;j++)for(let i=0;i<W;i++)dot(x,i,j,n);
   x.fillStyle=C.ground;for(let i=0;i<W;i++)dot(x,i,base(),n);
   // the name, big, in the same dots
