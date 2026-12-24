@@ -347,22 +347,21 @@ $('pot').onclick=()=>{if(wet&&performance.now()-wet<850)return;
 $('pt').textContent=PT[0];
 
 /* ---------- the corner: friends in a row under a string of little lights, one of them asleep ---------- */
-const ROW=['Kitlet','Ponta','Botty','Bunbun','Sprout'],BULB=['#f79a00','#10b588','#f0509a','#7d5cc0','#86b81a'],CW=72,CH=33;
+const ROW=['Kitlet','Botty','Bunbun','Sprout','Ponta'],BULB=['#f79a00','#10b588','#f0509a','#7d5cc0','#86b81a'],CW=76,CH=26,ZZ=[[14,0],[15,-1],[14,-2],[15,-3]];   // ZZ: the four steps of the Z in the app, beside the head
 let cn=0,ct=0,cSeen=false;
 function corner(){
   const cv=$('cc'),x=cv.getContext('2d');if(!cn)cn=fit(cv,CW,CH);const n=cn,ink=css($('corner'),'--ink');
   const put=(g,X,Y,o=1)=>{x.globalAlpha=o;g.forEach((q,j)=>[...q].forEach((c,i)=>{if(c==='#')dot(x,X+i,Y+j,n)}));x.globalAlpha=1};
   x.clearRect(0,0,cv.width,cv.height);x.fillStyle=ink;
-  // the string hangs in four curves; a bulb every six dots, half of them brighter in turn
-  const sag=i=>Math.round(3.4*Math.sin(Math.PI*(i%18)/18));
+  // the string hangs in four curves; three bulbs on each, half of them brighter in turn
+  const sag=i=>Math.round(3.4*Math.sin(Math.PI*(i%19)/19));
   x.globalAlpha=.45;for(let i=0;i<CW;i++)dot(x,i,sag(i),n);
-  for(let i=3,k=0;i<CW;i+=6,k++){x.fillStyle=BULB[k%5];x.globalAlpha=still||(k+(ct>>2))%2?1:.4;for(let a=0;a<4;a++)dot(x,i+a%2,sag(i)+1+(a>>1),n)}
+  for(let k=0;k<12;k++){const i=(k/3|0)*19+4+k%3*5;x.fillStyle=BULB[k%5];x.globalAlpha=still||(k+(ct>>2))%2?1:.4;for(let a=0;a<4;a++)dot(x,i+a%2,sag(i)+1+(a>>1),n)}
   x.globalAlpha=1;x.fillStyle=ink;for(let i=0;i<CW;i++)dot(x,i,CH-1,n);
   // each stands on the floor and hops in its own time
-  const G=ROW.map((p,i)=>D.host[p][p==='Ponta'?3:(ct+i*7)%32<2?1:(ct+i*9)%44<9?2:0].filter(q=>q.includes('#'))),gap=(CW-G.reduce((a,g)=>a+g[0].length,0))/(ROW.length+1);let X=gap;
+  const G=ROW.map((p,i)=>D.host[p][p==='Ponta'?3:(ct+i*7)%32<2?1:(ct+i*9)%44<9?2:0].filter(q=>q.includes('#'))),gap=(CW-6-G.reduce((a,g)=>a+g[0].length,0))/(ROW.length+1);let X=gap;
   G.forEach((g,i)=>{const px=Math.round(X),nap=ROW[i]==='Ponta';put(g,px,CH-1-g.length-(!still&&!nap&&((ct>>1)+i)%2?1:0));
-    // the Z goes up from its head and fades; when it's gone, another one starts
-    if(nap){const q=still?6:ct%22;put(D.zz,px+g[0].length-2+(q>>2)%2,CH-6-g.length-(q>>1),q<14?1:(22-q)/9)}
+    if(nap){const z=ZZ[still?1:(ct*3>>3)%4],e=Math.min(...g.map(q=>q.indexOf('#')));put(D.zz,px+e+z[0],CH-1-g.length+z[1])}
     X+=g[0].length+gap})}
 new IntersectionObserver(e=>{cSeen=e[0].isIntersecting}).observe($('cc'));
 setInterval(()=>{if(cSeen&&!still&&!document.hidden){ct++;corner()}},300);
