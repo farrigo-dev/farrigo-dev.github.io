@@ -157,7 +157,7 @@ svg.i{width:23px;height:23px;fill:currentColor}
 <style>
 #corner{--bg:#dfd2fa}#cc{width:100%}#corner .two>div{max-width:100%}</style>
 <section id="corner" style="--bub:#fff"><canvas class="hill"></canvas><div class="in two">
-<div class="tx"><h2 data-t="COME TO|DOTTO'S CORNER"><span class="vh">Come to Dotto's corner</span></h2><div class="talk"><canvas class="host" data-p="Cubby"></canvas><div><p class="b">We have a little place on Discord, for Dottos and their people.</p><p class="b">Show us your pet, tell us about a bug, or just say hi.</p><p class="b">It's new, so there's plenty of room. I saved you a seat.</p></div></div></div>
+<div class="tx"><h2 data-t="COME TO|DOTTO CAFÉ"><span class="vh">Come to Dotto Café</span></h2><div class="talk"><canvas class="host" data-p="Cubby"></canvas><div><p class="b">We have a little place on Discord, for Dottos and their people.</p><p class="b">Show us your pet, tell us about a bug, or just say hi.</p><p class="b">It's new, so there's plenty of room. I saved you a seat.</p></div></div></div>
 <div class="tx"><canvas id="cc" aria-hidden="true"></canvas><a class="go" href="https://discord.gg/3TgbEV2wXw">Join us on Discord</a></div>
 </div></section>
 
@@ -172,7 +172,7 @@ svg.i{width:23px;height:23px;fill:currentColor}
 <div class="tx"><h3>Say hi</h3><ul class="ct">
 <li><span>Email</span><a href="mailto:farrigo.dev@gmail.com">farrigo.dev@gmail.com</a></li>
 <li><span>Ko-fi</span><a href="https://ko-fi.com/farrigo">farrigo</a></li>
-<li><span>Discord</span><a href="https://discord.gg/3TgbEV2wXw">Dotto's corner</a></li>
+<li><span>Discord</span><a href="https://discord.gg/3TgbEV2wXw">Dotto Café</a></li>
 <li><span>YouTube</span><a href="https://www.youtube.com/@farrigodev/shorts">farrigodev</a></li>
 <li><span>Instagram</span><a href="https://www.instagram.com/dotto.virtualpet">dotto.virtualpet</a></li>
 <li><span>TikTok</span><a href="https://www.tiktok.com/@dotto.pet">dotto.pet</a></li></ul>
@@ -441,7 +441,9 @@ new IntersectionObserver(e=>{seeB=e[0].isIntersecting;loopB()}).observe($('st'))
 /* ---------- colours and titles ---------- */
 all('h2[data-t]',h=>{const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');h.append(c)});
 function theme(){
-  all('h2[data-t]',h=>{const l=h.dataset.t.split('|').map(textRows),w=Math.max(...l.map(r=>r[0].length)),rows=l.flatMap((r,i)=>[...(i?['.'.repeat(w),'.'.repeat(w)]:[]),...r.map(q=>q.padEnd(w,'.'))]);
+  all('h2[data-t]',h=>{const t=h.dataset.t.split('|'),l=t.map(q=>textRows(q.replace('É','E'))),w=Math.max(...l.map(r=>r[0].length)),rows=l.flatMap((r,i)=>[...(i?['.'.repeat(w),'.'.repeat(w)]:[]),...r.map(q=>q.padEnd(w,'.'))]);
+    // the font has no accents: that of É goes in the gap above its line, so never on the first one
+    t.forEach((q,i)=>{const k=q.indexOf('É')*4;if(k>=0)[[k+2,i*7-3],[k+1,i*7-2]].forEach(([X,Y])=>rows[Y]=rows[Y].slice(0,X)+'#'+rows[Y].slice(X+1))});
     sprite(h.lastChild,rows,css(h,'--ttl'));h.lastChild.style.width=`min(100%,calc(${w}*var(--cell)))`});
   paint();garden();corner();screens.forEach(s=>s.theme());hosts();hills.forEach(h=>{shape(h);hillDraw(h,h===hot)});sprite($('ms'),textRows('MORE SOON...'),css($('play'),'--soft'));all('.tap',c=>sprite(c,textRows('TAP'),css(c.closest('section'),'--ink')));[...$('hats').children].forEach((c,i)=>sprite(c,D.hats[i],css($('play'),'--dot')));size()}
 let wide=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!==wide){wide=innerWidth;screens.forEach(s=>{s.fit();s.draw()});paint();gn=cn=0;clearTimeout(gt);garden();corner();hills.forEach(h=>{shape(h);hillDraw(h,h===hot)})}});document.addEventListener('visibilitychange',()=>{screens.forEach(s=>s.tick());loopB()});
